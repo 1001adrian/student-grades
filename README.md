@@ -1,21 +1,64 @@
-# Student Grades System
+<div align="center">
 
-[![CI](https://github.com/1001adrian/student-grades/actions/workflows/ci.yml/badge.svg)](https://github.com/1001adrian/student-grades/actions/workflows/ci.yml)
+# 🎓 Student Grades
 
-> **About this project:** This is a teaching/study project created in December 2026
-> as portfolio material. It is based on topics commonly taught in Brazilian
-> programming courses and on subjects I teach (web programming, REST APIs,
-> relational databases and C# for beginners). It is not production software,
-> has no clients, and was not developed over months. The December 2026
-> evolution described below was done in study sessions in that same month,
-> not over a long product history.
+### Classes, subjects, statistics and reports — over a domain model, not a spreadsheet script.
 
-A standard-library-only Python grade book with multiple classes (*turmas*)
-and subjects (*disciplinas*), statistics per student/class/subject, sortable
-reports, and validated CSV/JSON import and export. The design deliberately
-combines **Domain-Driven Design (DDD)** with **Object Calisthenics**, as an
-object-oriented design exercise. The code has no comments; names and this
-README carry the explanation.
+[![CI](https://github.com/1001adrian/student-grades/actions/workflows/ci.yml/badge.svg)](https://github.com/1001adrian/student-grades/actions/workflows/ci.yml) ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white) ![66 tests](https://img.shields.io/badge/tests-66%20passing-brightgreen) ![Zero dependencies](https://img.shields.io/badge/dependencies-none%20(stdlib%20only)-blue) ![DDD + Object Calisthenics](https://img.shields.io/badge/design-DDD%20%2B%20Object%20Calisthenics-purple)
+
+</div>
+
+Grades look simple until you need statistics per student, per subject, per
+class and across classes — sortable every way, importable from the messy
+CSVs real schools produce, and validated so a `NaN` or a grade of 11 can
+never slip in. This grade book does all of that with **zero dependencies**,
+a **DDD core** (aggregates, value objects, repositories, reporting services)
+shaped by **Object Calisthenics**, and **66 tests** with CI on every push.
+The code has no comments; names and this README carry the explanation.
+
+**✨ Highlights**
+
+- 📊 **Statistics at every level** — count, mean, median, population standard
+  deviation, min, max and approval rate, per student/class/subject/overall
+- 🔀 **Sortable, filterable reports** — by any metric, either direction,
+  narrowed by class and/or subject
+- 🇧🇷 **Imports that survive reality** — English or Portuguese headers,
+  comma/semicolon/tab delimiters, comma decimals (`8,5`), per-line errors
+  with valid rows still imported (or `--strict` rolls everything back)
+- 🛡️ **Validation with teeth** — booleans, strings, `NaN` and infinities are
+  not grades; duplicates are rejected case-insensitively
+- 🔁 **Backward compatible** — the original `Student("Ana", [8, 7.5, 9])` API
+  and legacy JSON files still work
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    CLI["Interface — argparse CLI<br/>report · stats · add · import · export"] --> App["Application<br/>GradeBookApplicationService"]
+    App --> Domain["Domain — GradeBook · ClassRoom aggregates<br/>Student · SubjectResult · Grade · Statistics"]
+    App --> Services["Domain services<br/>reporting · cross-aggregate statistics"]
+    App --> Port["Port — GradeBookRepository"]
+    Port --> Infra["Infrastructure<br/>JSON · CSV · in-memory repositories"]
+```
+
+## ⚡ Try it in 30 seconds
+
+```bash
+python3 grades.py demo
+python3 grades.py report --sort mean --descending
+python3 grades.py stats --subject Mathematics
+python3 -m unittest discover -v
+```
+
+> **📌 About this project — proudly, and honestly.** Built in **December
+> 2026** as a teaching/study project and portfolio piece, drawing on subjects
+> I teach (web programming, REST APIs, relational databases, C# for
+> beginners). It is not production software, has no clients, and was not
+> developed over months — the evolution described below happened in study
+> sessions in that same month. The point is the engineering on display: read
+> the code and judge the design, the tests and the trade-offs for yourself.
+
+---
 
 ## Features
 
