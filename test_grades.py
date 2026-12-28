@@ -314,6 +314,16 @@ class TestCsvImportExport(unittest.TestCase):
         self.assertFalse(result.has_errors())
         self.assertEqual(loaded_book.records(), book.records())
 
+    def test_csv_export_neutralizes_spreadsheet_formulas(self):
+        book = GradeBook()
+        book.add_student("Class A", Student("=2+5"))
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "grades.csv"
+            book.export_csv(path)
+            text = path.read_text(encoding="utf-8")
+        self.assertIn("'=2+5", text)
+        self.assertNotIn(",=2+5", text)
+
     def test_portuguese_headers_semicolon_and_comma_decimal(self):
         text = (
             "turma;aluno;disciplina;nota\n"

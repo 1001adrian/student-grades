@@ -1384,6 +1384,13 @@ class JsonBookImporter:
         return subjects_record
 
 
+def safe_csv_text(value):
+    text = str(value)
+    if text.lstrip()[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
 class CsvGradeBookRepository(GradeBookRepository):
     def __init__(self, path):
         self._path = pathlib.Path(path)
@@ -1418,8 +1425,8 @@ class CsvGradeBookRepository(GradeBookRepository):
         if not subjects_record:
             rows.append(
                 {
-                    "class": class_record["name"],
-                    "student": student_record["name"],
+                    "class": safe_csv_text(class_record["name"]),
+                    "student": safe_csv_text(student_record["name"]),
                     "subject": "",
                     "grade": "",
                 }
@@ -1429,18 +1436,18 @@ class CsvGradeBookRepository(GradeBookRepository):
             if not values:
                 rows.append(
                     {
-                        "class": class_record["name"],
-                        "student": student_record["name"],
-                        "subject": subject_name,
+                        "class": safe_csv_text(class_record["name"]),
+                        "student": safe_csv_text(student_record["name"]),
+                        "subject": safe_csv_text(subject_name),
                         "grade": "",
                     }
                 )
             for value in values:
                 rows.append(
                     {
-                        "class": class_record["name"],
-                        "student": student_record["name"],
-                        "subject": subject_name,
+                        "class": safe_csv_text(class_record["name"]),
+                        "student": safe_csv_text(student_record["name"]),
+                        "subject": safe_csv_text(subject_name),
                         "grade": value,
                     }
                 )
@@ -1467,9 +1474,9 @@ class CsvGradeBookRepository(GradeBookRepository):
             for record in records:
                 writer.writerow(
                     {
-                        "class": record["class"],
-                        "student": record["name"],
-                        "subject": record["subject"],
+                        "class": safe_csv_text(record["class"]),
+                        "student": safe_csv_text(record["name"]),
+                        "subject": safe_csv_text(record["subject"]),
                         "count": record["count"],
                         "mean": round(record["mean"], 4),
                         "median": round(record["median"], 4),
