@@ -86,15 +86,13 @@ class TestValidation(unittest.TestCase):
 
     def test_non_finite_grades_are_rejected(self):
         for value in (math.nan, math.inf, -math.inf):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    Grade(value)
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                Grade(value)
 
     def test_non_numeric_grades_are_rejected(self):
         for value in ("8", None, True, [8]):
-            with self.subTest(value=value):
-                with self.assertRaises(ValueError):
-                    Grade(value)
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                Grade(value)
 
     def test_empty_names_are_rejected_everywhere(self):
         book = GradeBook()

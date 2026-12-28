@@ -52,8 +52,8 @@ def parse_grade_text(text):
     decimal_text = cleaned_text.replace(",", ".")
     try:
         return float(decimal_text)
-    except ValueError:
-        raise ValueError(f"grade is not a number: {text!r}")
+    except ValueError as error:
+        raise ValueError(f"grade is not a number: {text!r}") from error
 
 
 def sort_records(records, sort_by, descending):
