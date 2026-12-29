@@ -1391,6 +1391,12 @@ def safe_csv_text(value):
     return text
 
 
+def original_csv_text(text):
+    if text[:1] == "'" and safe_csv_text(text[1:]) == text:
+        return text[1:]
+    return text
+
+
 class CsvGradeBookRepository(GradeBookRepository):
     def __init__(self, path):
         self._path = pathlib.Path(path)
@@ -1497,7 +1503,9 @@ class CsvGradeBookRepository(GradeBookRepository):
             error = "line 1: CSV file is empty"
             return GradeBook(), ImportResult(0, [error])
         dialect = self._detect_dialect(text)
-        reader = csv.DictReader(io.StringIO(text), dialect=dialect)
+        reader = csv.DictReader(
+            io.StringIO(text), delimiter=dialect.delimiter
+        )
         field_map = self._field_map(reader.fieldnames)
         if field_map is None:
             error = (
@@ -1549,7 +1557,9 @@ class CsvGradeBookRepository(GradeBookRepository):
         values = {}
         for canonical_field, fieldname in field_map.items():
             raw_value = row.get(fieldname)
-            values[canonical_field] = raw_value.strip() if raw_value else ""
+            values[canonical_field] = (
+                original_csv_text(raw_value.strip()) if raw_value else ""
+            )
         if not any(values.values()):
             return False
         if not values["class"] or not values["student"]:

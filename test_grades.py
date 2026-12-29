@@ -324,6 +324,20 @@ class TestCsvImportExport(unittest.TestCase):
         self.assertIn("'=2+5", text)
         self.assertNotIn(",=2+5", text)
 
+    def test_csv_round_trip_restores_formula_protected_names(self):
+        book = GradeBook()
+        book.add_grade("-1A", "@ana", "-Math", 9)
+        book.add_grade("-1A", "Bruno", "-Math", 8)
+        book.add_grade("Class A", "'quoted", "History", 7)
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "grades.csv"
+            book.export_csv(path)
+            loaded_book = GradeBook()
+            result = loaded_book.import_csv(path)
+        self.assertFalse(result.has_errors())
+        self.assertEqual(result.imported_count(), 3)
+        self.assertEqual(loaded_book.records(), book.records())
+
     def test_portuguese_headers_semicolon_and_comma_decimal(self):
         text = (
             "turma;aluno;disciplina;nota\n"
