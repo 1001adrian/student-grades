@@ -329,14 +329,29 @@ class TestCsvImportExport(unittest.TestCase):
         book.add_grade("-1A", "@ana", "-Math", 9)
         book.add_grade("-1A", "Bruno", "-Math", 8)
         book.add_grade("Class A", "'quoted", "History", 7)
+        book.add_grade("Class A", "'@ana", "History", 6)
         with tempfile.TemporaryDirectory() as directory:
             path = pathlib.Path(directory) / "grades.csv"
             book.export_csv(path)
+            text = path.read_text(encoding="utf-8")
             loaded_book = GradeBook()
             result = loaded_book.import_csv(path)
+            spaced_path = pathlib.Path(directory) / "spaced.csv"
+            spaced_path.write_text(
+                "class,student,subject,grade\n"
+                '1A, "Silva, Ana", Math, 8\n',
+                encoding="utf-8",
+            )
+            spaced_book = GradeBook()
+            spaced_result = spaced_book.import_csv(spaced_path)
+        self.assertIn("''@ana", text)
         self.assertFalse(result.has_errors())
-        self.assertEqual(result.imported_count(), 3)
+        self.assertEqual(result.imported_count(), 4)
         self.assertEqual(loaded_book.records(), book.records())
+        self.assertFalse(spaced_result.has_errors())
+        self.assertEqual(spaced_result.imported_count(), 1)
+        class_room = spaced_book.find_class("1A")
+        self.assertIsNotNone(class_room.find_student("Silva, Ana"))
 
     def test_portuguese_headers_semicolon_and_comma_decimal(self):
         text = (

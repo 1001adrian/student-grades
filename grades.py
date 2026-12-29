@@ -1386,7 +1386,7 @@ class JsonBookImporter:
 
 def safe_csv_text(value):
     text = str(value)
-    if text.lstrip()[:1] in ("=", "+", "-", "@", "\t", "\r"):
+    if text.lstrip("'").lstrip()[:1] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + text
     return text
 
@@ -1504,7 +1504,9 @@ class CsvGradeBookRepository(GradeBookRepository):
             return GradeBook(), ImportResult(0, [error])
         dialect = self._detect_dialect(text)
         reader = csv.DictReader(
-            io.StringIO(text), delimiter=dialect.delimiter
+            io.StringIO(text),
+            delimiter=dialect.delimiter,
+            skipinitialspace=True,
         )
         field_map = self._field_map(reader.fieldnames)
         if field_map is None:
